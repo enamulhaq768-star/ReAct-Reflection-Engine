@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Custom ReAct Engine</title>
+<style>
+body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 20px; }
+.container { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+h1 { text-align: center; color: #667eea; margin: 0; font-size: 32px; }
+.sub { text-align: center; color: #666; margin: 5px 0 20px 0; }
+.arch { background: #f8f9ff; padding: 12px; border-radius: 8px; text-align: center; color: #444; font-size: 13px; margin-bottom: 15px; }
+.row { display: flex; gap: 10px; }
+input { flex: 1; padding: 14px; border-radius: 8px; border: 2px solid #ddd; font-size: 16px; }
+button { padding: 14px 25px; background: #667eea; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+button:hover { background: #5a6fd6; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+.ex { background: #eef2ff; padding: 8px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid #ddd; }
+.ex:hover { background: #667eea; color: white; }
+pre { background: #1e1e2e; color: #e6e6e6; padding: 18px; border-radius: 10px; white-space: pre-wrap; font-size: 14px; line-height: 1.6; min-height: 150px; }
+.footer { text-align: center; color: #888; font-size: 12px; margin-top: 15px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🤖 Custom ReAct Engine</h1>
+<p class="sub">Reason + Act + Observe + Reflect | Calculator + Weather API</p>
+<div class="arch">🧠 <b>Architecture:</b> User Query → Reason (Tool Select) → Act (Tool Run) → Observe (Result) → Reflect (Error Check) → Final Answer</div>
+<div class="row">
+<input id="q" placeholder="Lahore ka weather kya hai? / what is the weather of Skardu? / 25% of 800 kya hai?">
+<button onclick="ask()">Ask →</button>
+</div>
+<div class="examples">
+<div class="ex" onclick="setQ('Lahore ka weather kya hai?')">🌦️ Lahore Weather</div>
+<div class="ex" onclick="setQ('what is the weather of Skardu ?')">🏔️ Skardu Weather</div>
+<div class="ex" onclick="setQ('Pakistan ki sari cities ka weather kya hai?')">🇵🇰 All Pakistan Weather</div>
+<div class="ex" onclick="setQ('(20 ki power 2 + 100) / 2 kya hai?')">🧮 (20²+100)/2</div>
+<div class="ex" onclick="setQ('25% of 800 kya hai?')">📊 25% of 800</div>
+<div class="ex" onclick="setQ('Lhoe ka weather kya hai?')">⚠️ Galat Spelling Test</div>
+</div>
+<pre id="out">Yahan jawab aayega... Koi sawal likh kar Ask dabao 👆</pre>
+<p class="footer">Made with Python + Flask + Qwen2.5:3B + Open-Meteo API | ReAct & Reflection Engine</p>
+</div>
+<script>
+function setQ(t){ document.getElementById('q').value = t; ask(); }
+async function ask(){
+  let q = document.getElementById('q').value;
+  if(!q) return;
+  document.getElementById('out').innerText = "🤔 Soch raha hun...";
+  let res = await fetch('/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({query: q})});
+  let data = await res.json();
+  document.getElementById('out').innerText = data.trace + "\n\n✅ Final Answer: " + data.answer;
+}
+</script>
+</body>
+</html>
